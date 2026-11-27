@@ -23,13 +23,17 @@ svg { pointer-events: none; }
 .ic { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 .ic-lg { width: 26px; height: 26px; } .ic-sm { width: 16px; height: 16px; }
 .hidden { display: none !important; }
+.acc { position: fixed; top: max(12px, env(safe-area-inset-top)); right: 14px; z-index: 1500; display: flex; gap: 8px; }
+.acc a { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.4); color: #fff; text-decoration: none; font-family: 'Outfit'; font-weight: 700; font-size: .78rem; letter-spacing: .04em; padding: 8px 14px; border-radius: 20px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.acc a:hover { background: rgba(255,255,255,.3); }
 button { font-family: inherit; touch-action: manipulation; }
 
 /* ═══════════ PORTADA ═══════════ */
-.cover { position: fixed; inset: 0; z-index: 1000; overflow: hidden; background: #001a3d; transition: transform .75s cubic-bezier(.7,0,.25,1), opacity .6s ease; }
+.cover { position: fixed; inset: 0; z-index: 1000; overflow-x: hidden; overflow-y: auto; background: #001a3d; transition: transform .75s cubic-bezier(.7,0,.25,1), opacity .6s ease; }
 .cover.hide { transform: translateY(-101%); opacity: 0; pointer-events: none; }
-.cover-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.cover-content { position: relative; z-index: 2; height: 100%; max-width: 460px; margin: 0 auto; padding: max(34px, env(safe-area-inset-top)) 24px max(22px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; overflow-y: auto; }
+.cover-bg { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+/* el desplazamiento lo hace .cover (borde de la ventana), no la columna central */
+.cover-content { position: relative; z-index: 2; min-height: 100%; max-width: 460px; margin: 0 auto; padding: max(34px, env(safe-area-inset-top)) 24px max(22px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
 .cv-brand { display: flex; align-items: center; gap: 11px; color: #fff; }
 .cv-mark { width: 40px; height: 40px; border-radius: 13px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; font-family: 'Outfit'; font-weight: 800; font-size: 1.15rem; }
 .cv-brand b { font-family: 'Outfit'; font-weight: 800; letter-spacing: .28em; font-size: .95rem; display: block; } .cv-brand span { font-size: .7rem; opacity: .7; letter-spacing: .06em; }
@@ -206,6 +210,9 @@ button { font-family: inherit; touch-action: manipulation; }
   <symbol id="i-arrow" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></symbol>
 </svg>
 
+<!-- Accesos a Panel / Flujo: se llenan solo si el servidor reconoce una cuenta autorizada (action=acceso) -->
+<div class="acc hidden" id="accPaneles"></div>
+
 <!-- ═════════ PORTADA ═════════ -->
 <div class="cover" id="cover">
   <svg class="cover-bg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -330,6 +337,7 @@ button { font-family: inherit; touch-action: manipulation; }
             <div class="foto-thumb" id="thumbE"><svg class="ic ic-lg"><use href="#i-camera"/></svg></div>
             <div class="foto-t"><b id="fotoETitle">Verificación y fotografía</b><span id="fotoESub">Reconocimiento facial con movimiento · obligatorio</span></div>
           </button>
+          <button type="button" id="btnFeria" onclick="toggleFeria()" aria-pressed="false" style="width:100%;margin:0 0 10px;padding:12px;border-radius:12px;border:1.5px dashed #94a3b8;background:#f8fafc;color:#334155;font-weight:700;font-size:14px;cursor:pointer">En feria: NO (ingreso en la sala)</button>
           <button class="btn-primary" id="btnEntrada" onclick="registrar('entrada')"><svg class="ic"><use href="#i-login"/></svg>REGISTRAR INGRESO</button>
           <p class="note"><svg class="ic ic-sm"><use href="#i-info"/></svg><span>Tu ubicación de ingreso quedará como punto de referencia. La salida solo podrá registrarse a máximo <b class="radioTxt">20</b> metros de allí.</span></p>
         </div>
@@ -410,6 +418,16 @@ button { font-family: inherit; touch-action: manipulation; }
     <div class="modal-body"><p id="resMsg"></p><div id="resKv"></div><button class="btn-primary" id="resBtn" onclick="cerrarRes()">ENTENDIDO</button></div>
   </div>
 </div>
+<button type="button" id="btnAyuda" onclick="tutoAbrir(0)" aria-label="Cómo usar" style="position:fixed;right:14px;bottom:14px;z-index:60;height:44px;padding:0 16px;border-radius:22px;border:0;background:#0b3b8c;color:#fff;font-weight:800;font-size:14px;box-shadow:0 6px 18px rgba(0,30,80,.35);cursor:pointer">¿Cómo funciona?</button>
+<div class="overlay" id="ovTuto">
+  <div class="modal" style="text-align:left">
+    <div class="modal-top blue" style="padding:22px 24px 16px"><div id="tutoPaso" style="font-size:.75rem;font-weight:700;opacity:.85;letter-spacing:.06em;text-transform:uppercase"></div><h3 id="tutoTitulo" style="margin-top:4px"></h3></div>
+    <div class="modal-body"><p id="tutoTxt" style="min-height:120px"></p>
+      <div id="tutoDots" style="display:flex;gap:6px;justify-content:center;margin-bottom:14px"></div>
+      <div style="display:flex;gap:10px"><button type="button" class="btn-primary" id="tutoPrev" style="background:#64748b" onclick="tutoIr(-1)">ANTERIOR</button><button type="button" class="btn-primary" id="tutoNext" onclick="tutoIr(1)">SIGUIENTE</button></div>
+    </div>
+  </div>
+</div>
 <div class="loading-ov" id="loadingOv"><div class="spinner"></div><span id="loadingMsg">Procesando...</span></div>
 <div class="toast" id="toast"></div>
 
@@ -442,6 +460,21 @@ async function api(method, params, body) {
   if (method === 'GET') return (await fetch(GAS_URL + '?' + new URLSearchParams(params).toString(), { redirect: 'follow' })).json();
   return (await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' })).json();
 }
+
+/* ═════════ ACCESO A PANEL / FLUJO (solo cuentas autorizadas; el servidor decide) ═════════ */
+async function cargarAcceso() {
+  try {
+    const d = await api('GET', { action: 'acceso' });
+    if (!d || !d.success || !d.url || (!d.dash && !d.flujo && !d.admin)) return;
+    const box = document.getElementById('accPaneles'); box.innerHTML = '';
+    const mk = (txt, extra) => { const a = document.createElement('a'); a.textContent = txt; a.href = d.url + extra; a.target = '_top'; a.rel = 'noopener'; box.appendChild(a); };
+    if (d.dash) mk('Panel', '');
+    if (d.flujo) mk('Flujo', '&v=flujo');
+    if (d.admin) mk('Administrador', '&v=admin');
+    box.classList.remove('hidden');
+  } catch (e) { /* sin acceso: la pantalla queda como siempre */ }
+}
+cargarAcceso();
 
 /* ═════════ DISPOSITIVO, ERRORES Y SESIONES ═════════ */
 const SESION_MAX_MS = 16 * 3600 * 1000;   // igual a SESION_MAX_H del servidor
@@ -913,6 +946,67 @@ function resetFotoUI() {
   $('fotoESub').textContent = 'Reconocimiento facial con movimiento · obligatorio para el ingreso'; $('fotoSSub').textContent = 'Reconocimiento facial con movimiento · obligatorio para la salida';
 }
 
+/* ═════════ MODO TUTORIAL ═════════ */
+const TUTO = [
+  ['Antes de empezar', 'Abre el enlace en Chrome (Android) o Safari (iPhone), no desde el navegador interno de WhatsApp. Cuando te lo pida, permite el acceso a la ubicación y a la cámara: sin eso no se puede registrar.'],
+  ['1. Elige tu sala y tu nombre', 'Selecciona la sala donde trabajas y luego tu nombre. Si ya habías entrado en este celular, tu nombre aparece en la lista de sesiones abiertas: tócalo para continuar.'],
+  ['2. Registrar el ingreso', 'Espera a que el GPS se ponga en verde, toca "Verificación y fotografía", mira de frente a la cámara y haz los movimientos que pide (girar la cabeza). Luego toca REGISTRAR INGRESO. Tu ubicación queda como punto de referencia.'],
+  ['3. Si estás en feria', 'Si hoy trabajas en una feria o fuera de la sala, activa el botón "En feria" antes de registrar el ingreso. Así no se valida la geocerca de la sala. Se apaga solo después de registrar.'],
+  ['4. Registrar la salida', 'Al terminar la jornada entra de nuevo y toca REGISTRAR SALIDA. Debes estar a máximo 50 metros del punto donde marcaste el ingreso (150 metros si fue en feria). Toma la foto y confirma.'],
+  ['5. Si no hay señal', 'Si no hay internet, el registro se guarda en tu celular con la hora real y se envía solo cuando vuelva la conexión. No cierres ni borres la página hasta ver el aviso de "enviado correctamente".'],
+  ['6. Problemas frecuentes', 'Señal GPS débil: acércate a una ventana o salida y espera unos segundos. Fuera de rango: en edificios de varios pisos camina hacia el punto del ingreso y reintenta. Si sigue fallando, avisa a tu coordinador.']
+];
+let tutoI = 0;
+function tutoAbrir(i) { tutoI = i || 0; tutoPintar(); $('ovTuto').classList.add('show'); }
+function tutoCerrar() { $('ovTuto').classList.remove('show'); try { store.set('tuto_visto', 1); } catch (e) {} }
+function tutoIr(d) { if (tutoI + d >= TUTO.length) return tutoCerrar(); tutoI = Math.max(0, tutoI + d); tutoPintar(); }
+function tutoPintar() {
+  const t = TUTO[tutoI];
+  $('tutoPaso').textContent = 'Paso ' + (tutoI + 1) + ' de ' + TUTO.length; $('tutoTitulo').textContent = t[0]; $('tutoTxt').textContent = t[1];
+  $('tutoPrev').style.visibility = tutoI ? 'visible' : 'hidden'; $('tutoNext').textContent = tutoI === TUTO.length - 1 ? 'ENTENDIDO' : 'SIGUIENTE';
+  $('tutoDots').innerHTML = TUTO.map((_, k) => '<i style="width:' + (k === tutoI ? 18 : 8) + 'px;height:8px;border-radius:4px;background:' + (k === tutoI ? '#0b3b8c' : '#cbd5e1') + '"></i>').join('');
+}
+$('ovTuto').addEventListener('click', e => { if (e.target === $('ovTuto')) tutoCerrar(); });
+setTimeout(() => { if (!store.get('tuto_visto')) tutoAbrir(0); }, 1500);
+
+/* ═════════ MODO FERIA (el ingreso no se compara con la geocerca de la sala) ═════════ */
+let enFeria = false;
+function pintarFeria() {
+  const b = $('btnFeria'); if (!b) return;
+  b.setAttribute('aria-pressed', enFeria ? 'true' : 'false');
+  b.textContent = enFeria ? 'En feria: SÍ (no se valida la geocerca)' : 'En feria: NO (ingreso en la sala)';
+  b.style.background = enFeria ? '#fff7ed' : '#f8fafc'; b.style.borderColor = enFeria ? '#ea580c' : '#94a3b8'; b.style.color = enFeria ? '#c2410c' : '#334155';
+}
+function toggleFeria() { enFeria = !enFeria; pintarFeria(); }
+
+/* ═════════ COLA DE REENVÍO (sin señal) ═════════ */
+function colaLeer() { return store.get('cola_envios') || []; }
+function colaGuardar(body, asesor, sala) {
+  const c = colaLeer(); c.push({ body: body, asesor: asesor, sala: sala });
+  store.set('cola_envios', c); return (store.get('cola_envios') || []).length === c.length;
+}
+let colaBusy = false;
+async function colaReenviar() {
+  if (colaBusy || enviando) return;
+  const c = colaLeer(); if (!c.length) return;
+  colaBusy = true;
+  try {
+    while (c.length) {
+      let d;
+      try { d = await api('POST', null, c[0].body); } catch (e) { break; } // sigue sin señal: se intenta luego
+      const it = c.shift(); store.set('cola_envios', c);
+      const t = it.body.accion === 'entrada' ? 'Ingreso' : 'Salida';
+      if (d && d.success) { toast(t + ' de ' + it.asesor + ' enviado correctamente.', 4500); if (user && user.ext === it.body.ext && d.fase) aplicarEstado(d.fase, d.registro); }
+      else if (d && d.code === 'FUERA_DE_RANGO') toast(t + ' de ' + it.asesor + ' enviado, pero quedó fuera de rango.', 6000);
+      else toast(t + ' de ' + it.asesor + ': ' + ((d && d.error) || 'no se pudo registrar'), 6000);
+    }
+  } finally { colaBusy = false; }
+}
+setInterval(colaReenviar, 15000);
+window.addEventListener('online', colaReenviar);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) colaReenviar(); });
+setTimeout(colaReenviar, 3000);
+
 /* ═════════ REGISTRAR ═════════ */
 // Verificación facial válida para ingreso y salida: gestos completados, o un respaldo cuando el celular no puede ejecutarla (queda marcado en el registro).
 function verifValida(t) { return /^OK/.test(t) || /^OMITIDA: (no se pudo cargar|cámara nativa)/.test(t); }
@@ -925,9 +1019,21 @@ async function registrar(tipo) {
   if (VF.obligatoria && !verifValida(verifTxt)) { foto = ''; resetFotoUI(); return toast('Debes completar la verificación facial con movimiento antes de registrar.', 4200); }
   enviando = true; loading(true, tipo === 'entrada' ? 'Registrando ingreso...' : 'Validando ubicación y registrando salida...');
   try {
-    const d = await api('POST', null, { accion: tipo, ext: user.ext, lat: pos.lat, lng: pos.lng, acc: pos.acc, foto: foto, verif: verifTxt, ua: navigator.userAgent, dev: devPayload() });
+    const body = { accion: tipo, ext: user.ext, lat: pos.lat, lng: pos.lng, acc: pos.acc, foto: foto, verif: verifTxt, ua: navigator.userAgent, dev: devPayload(), ts: Date.now(), feria: tipo === 'entrada' && enFeria };
+    let d;
+    try { d = await api('POST', null, body); }
+    catch (e) {
+      // Sin señal / sin conexión: se guarda en el celular y se reenvía solo (con la hora real del registro)
+      if (colaGuardar(body, user.asesor, user.sala)) {
+        loading(false); reportar('registrar_' + tipo, 'en cola: ' + e.message);
+        mostrarRes('blue', 'Guardado en el celular', 'No hay señal suficiente para enviarlo. El ' + (tipo === 'entrada' ? 'ingreso' : 'registro de salida') + ' quedó guardado con la hora y ubicación de ahora y se enviará solo cuando vuelva la conexión. No cierres ni borres la página.', [['Hora', new Date().toLocaleTimeString('es-CO', { hour12: false, timeZone: 'America/Bogota' })], ['Pendientes', String(colaLeer().length)]], { cuenta: 6, alCerrar: pantallaInicio });
+        enviando = false; return;
+      }
+      throw e;
+    }
     loading(false);
     if (d.success) {
+      if (tipo === 'entrada') { enFeria = false; pintarFeria(); }
       aplicarEstado(d.fase, d.registro);
       if (tipo === 'entrada' && d.alerta) mostrarRes('warn', 'Ingreso registrado con alerta', 'Tu ingreso quedó guardado, pero estás fuera del perímetro de la sala (' + d.distancia + ' m del centro; permitido ' + d.radio + ' m). Se notificó a coordinación para validarlo. Volverás al inicio: si alguien más va a ingresar, regístralo ahí.', [['Hora', d.registro.entradaTxt], ['Distancia a la sala', d.distancia + ' m']], { cuenta: 8, alCerrar: pantallaInicio });
       else if (tipo === 'entrada') mostrarRes('ok', 'Ingreso registrado', 'Tu ingreso quedó guardado y esta ubicación es tu punto de referencia para la salida. Volverás al inicio: si alguien más va a ingresar, regístralo ahí. Tu salida la registras desde el inicio con el botón REGISTRAR SALIDA.', [['Hora', d.registro.entradaTxt], ['Rango de salida', CFG.radio + ' m']], { cuenta: 8, alCerrar: pantallaInicio });

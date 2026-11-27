@@ -279,6 +279,7 @@ button { font-family: inherit; touch-action: manipulation; }
             <div class="ses-row"><button class="ses-go" onclick="sesionContinuar()">CONTINUAR</button><button class="ses-out" onclick="sesionCerrar()">CERRAR SESIÓN</button></div>
             <p class="ses-nota">¿Otra persona va a ingresar? Elige su sala y nombre más abajo y registra su ingreso desde este mismo dispositivo.</p>
           </div>
+          <button type="button" id="btnFeriaIni" onclick="toggleFeria()" aria-pressed="false" style="width:100%;margin:0 0 14px;padding:12px;border-radius:12px;border:1.5px dashed #94a3b8;background:#f8fafc;color:#334155;font-weight:700;font-size:14px;cursor:pointer">En feria: NO (ingreso en la sala)</button>
           <div class="g-field"><label class="lbl" for="selSala">Sala de ventas</label>
             <div class="g-sel"><select id="selSala" onchange="onSala()"><option value="">Selecciona tu sala</option></select></div></div>
           <div class="g-field"><label class="lbl" for="selAsesor">Asesor</label>
@@ -418,7 +419,7 @@ button { font-family: inherit; touch-action: manipulation; }
     <div class="modal-body"><p id="resMsg"></p><div id="resKv"></div><button class="btn-primary" id="resBtn" onclick="cerrarRes()">ENTENDIDO</button></div>
   </div>
 </div>
-<button type="button" id="btnAyuda" onclick="tutoAbrir(0)" aria-label="Cómo usar" style="position:fixed;right:14px;bottom:14px;z-index:60;height:44px;padding:0 16px;border-radius:22px;border:0;background:#0b3b8c;color:#fff;font-weight:800;font-size:14px;box-shadow:0 6px 18px rgba(0,30,80,.35);cursor:pointer">¿Cómo funciona?</button>
+<button type="button" id="btnAyuda" onclick="tutoAbrir(0)" aria-label="Cómo usar" style="position:fixed;right:14px;bottom:14px;z-index:1100;height:44px;padding:0 16px;border-radius:22px;border:0;background:#0b3b8c;color:#fff;font-weight:800;font-size:14px;box-shadow:0 6px 18px rgba(0,30,80,.35);cursor:pointer">¿Cómo funciona?</button>
 <div class="overlay" id="ovTuto">
   <div class="modal" style="text-align:left">
     <div class="modal-top blue" style="padding:22px 24px 16px"><div id="tutoPaso" style="font-size:.75rem;font-weight:700;opacity:.85;letter-spacing:.06em;text-transform:uppercase"></div><h3 id="tutoTitulo" style="margin-top:4px"></h3></div>
@@ -972,10 +973,12 @@ setTimeout(() => { if (!store.get('tuto_visto')) tutoAbrir(0); }, 1500);
 /* ═════════ MODO FERIA (el ingreso no se compara con la geocerca de la sala) ═════════ */
 let enFeria = false;
 function pintarFeria() {
-  const b = $('btnFeria'); if (!b) return;
-  b.setAttribute('aria-pressed', enFeria ? 'true' : 'false');
-  b.textContent = enFeria ? 'En feria: SÍ (no se valida la geocerca)' : 'En feria: NO (ingreso en la sala)';
-  b.style.background = enFeria ? '#fff7ed' : '#f8fafc'; b.style.borderColor = enFeria ? '#ea580c' : '#94a3b8'; b.style.color = enFeria ? '#c2410c' : '#334155';
+  ['btnFeriaIni', 'btnFeria'].forEach(id => {
+    const b = $(id); if (!b) return;
+    b.setAttribute('aria-pressed', enFeria ? 'true' : 'false');
+    b.textContent = enFeria ? 'En feria: SÍ (no se valida la geocerca)' : 'En feria: NO (ingreso en la sala)';
+    b.style.background = enFeria ? '#fff7ed' : '#f8fafc'; b.style.borderColor = enFeria ? '#ea580c' : '#94a3b8'; b.style.color = enFeria ? '#c2410c' : '#334155';
+  });
 }
 function toggleFeria() { enFeria = !enFeria; pintarFeria(); }
 
